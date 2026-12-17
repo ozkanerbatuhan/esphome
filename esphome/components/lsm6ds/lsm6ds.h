@@ -13,7 +13,7 @@ static const uint8_t LSM6DS_REG_WHO_AM_I = 0x0F;
 // the TR-C here
 static constexpr uint8_t LSM6DS_WHO_AM_I_LSM6DS3 = 0x69;
 static constexpr uint8_t LSM6DS_WHO_AM_I_LSM6DS3TR_C = 0x6A;
-static constexpr uint8_t LSM6DS_WHO_AM_I_LSM6DSR = 0x6B;  // also has a ±4000 dps gyro range (unsupported)
+static constexpr uint8_t LSM6DS_WHO_AM_I_LSM6DSR = 0x6B;  // the only chip here with a ±4000 dps gyro range
 static constexpr uint8_t LSM6DS_WHO_AM_I_LSM6DSO = 0x6C;  // also the LSM6DSO32, whose accel ranges differ (unsupported)
 static const uint8_t LSM6DS_REG_CTRL1_XL = 0x10;          // Accel ODR + FS
 static const uint8_t LSM6DS_REG_CTRL2_G = 0x11;           // Gyro ODR + FS
@@ -70,6 +70,7 @@ enum LSM6DSGyroRange : uint8_t {
   LSM6DS_GYRO_RANGE_500 = 0x04,   // ±500  dps, 17.50 mdps/LSB
   LSM6DS_GYRO_RANGE_1000 = 0x08,  // ±1000 dps, 35    mdps/LSB
   LSM6DS_GYRO_RANGE_2000 = 0x0C,  // ±2000 dps, 70    mdps/LSB
+  LSM6DS_GYRO_RANGE_4000 = 0x01,  // ±4000 dps, 140   mdps/LSB (FS_4000=1, LSM6DSR only, DS11976 Table 52)
 };
 
 // ── Gyroscope output data rate ───────────────────────────────────────────────

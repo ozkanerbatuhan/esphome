@@ -23,6 +23,8 @@ static const LogString *gyro_range_to_str(LSM6DSGyroRange range) {
       return LOG_STR("±1000dps");
     case LSM6DS_GYRO_RANGE_2000:
       return LOG_STR("±2000dps");
+    case LSM6DS_GYRO_RANGE_4000:
+      return LOG_STR("±4000dps");
     default:
       return LOG_STR("unknown");
   }
@@ -62,6 +64,12 @@ void LSM6DSComponent::setup() {
   ESP_LOGD(TAG, "Found %s (WHO_AM_I = 0x%02X)", LOG_STR_ARG(chip_name), who_am_i);
   this->chip_name_ = chip_name;
   this->temperature_sensitivity_ = temperature_sensitivity_from_who_am_i(who_am_i);
+  if (this->gyro_range_ == LSM6DS_GYRO_RANGE_4000 && who_am_i != LSM6DS_WHO_AM_I_LSM6DSR) {
+    // FS_4000 (CTRL2_G bit 0) only exists on the LSM6DSR; the other chips require this bit to be 0
+    ESP_LOGE(TAG, "±4000dps gyro range is only supported on the LSM6DSR");
+    this->mark_failed(LOG_STR("Unsupported gyro range"));
+    return;
+  }
 
   // 2. Software reset — clears all registers to defaults
   if (!this->setup_check(this->write_register(LSM6DS_REG_CTRL3_C, &CTRL3_C_SW_RESET, 1) == i2c::ERROR_OK,
@@ -144,7 +152,7 @@ bool LSM6DSComponent::update_data(motion::MotionData &data) {
   // Multiply by 1e-3 to convert mdps → dps (°/s).
   static constexpr float GYRO_SCALE[] = {
       8.75e-3f,   // 0x00 — ±250  dps
-      8.75e-3f,   // 0x01 — unused (maps to 250 as fallback)
+      140.0e-3f,  // 0x01 — ±4000 dps (FS_4000 bit set, LSM6DSR only)
       4.375e-3f,  // 0x02 — ±125  dps  (FS_125 bit set)
       8.75e-3f,   // 0x03 — unused
       17.50e-3f,  // 0x04 — ±500  dps

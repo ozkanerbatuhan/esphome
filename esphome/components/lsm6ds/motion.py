@@ -45,6 +45,8 @@ GYRO_RANGE_OPTIONS = {
     "500DPS": LSM6DSGyroRange.LSM6DS_GYRO_RANGE_500,
     "1000DPS": LSM6DSGyroRange.LSM6DS_GYRO_RANGE_1000,
     "2000DPS": LSM6DSGyroRange.LSM6DS_GYRO_RANGE_2000,
+    # LSM6DSR only; other chips fail setup with this range
+    "4000DPS": LSM6DSGyroRange.LSM6DS_GYRO_RANGE_4000,
 }
 
 LSM6DSGyroODR = lsm6ds_ns.enum("LSM6DSGyroODR")
